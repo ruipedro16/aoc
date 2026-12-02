@@ -2,16 +2,20 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::{fs, println};
 
-fn most_common_ids(numbers: &[u64]) -> Vec<u64> {
+fn count_occurrences_sorted(numbers: &[u64]) -> Vec<(u64, u64)> {
     let mut counts: HashMap<u64, u64> = HashMap::new();
     for &n in numbers {
         *counts.entry(n).or_insert(0) += 1;
     }
-
     let mut x: Vec<(u64, u64)> = counts.into_iter().collect();
 
     x.sort_by_key(|&(_, count)| count);
 
+    x
+}
+
+fn most_common_ids(numbers: &[u64]) -> Vec<u64> {
+    let x = count_occurrences_sorted(numbers);
     x[x.len().saturating_sub(3)..]
         .iter()
         .map(|&(id, _)| id)
@@ -19,16 +23,10 @@ fn most_common_ids(numbers: &[u64]) -> Vec<u64> {
 }
 
 fn least_common_ids(numbers: &[u64]) -> Vec<u64> {
-    let mut counts: HashMap<u64, u64> = HashMap::new();
-    for &n in numbers {
-        *counts.entry(n).or_insert(0) += 1;
-    }
-
-    let mut x: Vec<(u64, u64)> = counts.into_iter().collect();
-
-    x.sort_by_key(|&(_, count)| count);
-
-    x[0..3].iter().map(|&(id, _)| id).collect()
+    count_occurrences_sorted(numbers)[0..3]
+        .iter()
+        .map(|&(id, _)| id)
+        .collect()
 }
 
 fn part_1(input: &[u64]) -> u64 {
@@ -38,7 +36,6 @@ fn part_1(input: &[u64]) -> u64 {
 fn part_2(input: &[u64]) -> u64 {
     least_common_ids(input).iter().product()
 }
-
 
 pub fn solve(path: impl AsRef<Path>) {
     let input: Vec<u64> = fs::read_to_string(path)

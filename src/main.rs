@@ -1,5 +1,3 @@
-use std::println;
-
 mod day01;
 
 fn main() {
